@@ -311,3 +311,185 @@ pub(super) async fn correct_appointment(
         serde_json::to_value(summary).map_err(|_| AppError::Internal)?,
     ))
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::handlers::{
+        router,
+        tests::{cookie, request_json, test_state},
+    };
+    use axum::http::StatusCode;
+    use serde_json::{Value, json};
+
+    const PASSWORD: &str = "TestPassword123!";
+    const BOOTSTRAP: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+    async fn owner_fixture() -> (axum::Router, String, Value) {
+        let state = test_state();
+        let app = router(state);
+        let (_, headers, owner) = request_json(
+            &app,
+            "POST",
+            "/api/v1/setup/owner",
+            json!({
+                "business_name": "Owner Test",
+                "timezone": "America/Sao_Paulo",
+                "email": "owner@owner.test",
+                "password": PASSWORD,
+                "display_name": "Proprietario"
+            }),
+            None,
+            None,
+            Some(BOOTSTRAP),
+        )
+        .await;
+        (app, cookie(&headers), owner)
+    }
+
+    #[tokio::test]
+    async fn owner_summary_rejects_missing_inverted_and_oversized_date_ranges() {
+        let (app, owner_cookie, _) = owner_fixture().await;
+
+        let (status_missing, _, body_missing) = request_json(
+            &app,
+            "GET",
+            "/api/v1/admin/summary",
+            Value::Null,
+            Some(&owner_cookie),
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status_missing, StatusCode::BAD_REQUEST);
+        assert_eq!(body_missing["code"], "INVALID_RANGE");
+
+        let (status_inverted, _, body_inverted) = request_json(
+            &app,
+            "GET",
+            "/api/v1/admin/summary?from=2026-10-10T00:00:00Z&to=2026-10-09T00:00:00Z",
+            Value::Null,
+            Some(&owner_cookie),
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status_inverted, StatusCode::BAD_REQUEST);
+        assert_eq!(body_inverted["code"], "INVALID_RANGE");
+
+        let (status_oversized, _, body_oversized) = request_json(
+            &app,
+            "GET",
+            "/api/v1/admin/summary?from=2010-01-01T00:00:00Z&to=2026-01-01T00:00:00Z",
+            Value::Null,
+            Some(&owner_cookie),
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(status_oversized, StatusCode::BAD_REQUEST);
+        assert_eq!(body_oversized["code"], "INVALID_RANGE");
+    }
+
+    #[tokio::test]
+    async fn owner_services_requires_admin_and_returns_business_catalog() {
+        let (app, owner_cookie, _) = owner_fixture().await;
+
+        let (unauth_status, _, _) = request_json(
+            &app,
+            "GET",
+            "/api/v1/admin/services",
+            Value::Null,
+            None,
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(unauth_status, StatusCode::UNAUTHORIZED);
+
+        let (ok_status, _, body) = request_json(
+            &app,
+            "GET",
+            "/api/v1/admin/services",
+            Value::Null,
+            Some(&owner_cookie),
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(ok_status, StatusCode::OK);
+        assert!(body.is_array());
+    }
+
+    #[tokio::test]
+    async fn owner_edit_barber_validates_photo_url_and_not_found_and_updates_existing_barber() {
+        let (app, owner_cookie, owner) = owner_fixture().await;
+        let csrf = owner["csrf_token"].as_str();
+
+        let (create_status, _, created) = request_json(
+            &app,
+            "POST",
+            "/api/v1/admin/barbers",
+            json!({
+                "email": "barber@owner.test",
+                "password": PASSWORD,
+                "display_name": "Barbeiro Inicial"
+            }),
+            Some(&owner_cookie),
+            csrf,
+            None,
+        )
+        .await;
+        assert_eq!(create_status, StatusCode::CREATED);
+        let barber_id = created["id"].as_str().unwrap();
+
+        let (bad_photo_status, _, bad_photo_body) = request_json(
+            &app,
+            "PUT",
+            &format!("/api/v1/admin/barbers/{barber_id}"),
+            json!({
+                "display_name": "Barbeiro Atualizado",
+                "photo_url": "http://insecure.test/photo.jpg",
+                "active": true
+            }),
+            Some(&owner_cookie),
+            csrf,
+            None,
+        )
+        .await;
+        assert_eq!(bad_photo_status, StatusCode::BAD_REQUEST);
+        assert_eq!(bad_photo_body["code"], "INVALID_PHOTO_URL");
+
+        let (not_found_status, _, not_found_body) = request_json(
+            &app,
+            "PUT",
+            "/api/v1/admin/barbers/00000000-0000-0000-0000-000000000000",
+            json!({
+                "display_name": "Barbeiro Inexistente",
+                "photo_url": "https://cdn.example.test/photo.jpg",
+                "active": true
+            }),
+            Some(&owner_cookie),
+            csrf,
+            None,
+        )
+        .await;
+        assert_eq!(not_found_status, StatusCode::NOT_FOUND);
+        assert_eq!(not_found_body["code"], "BARBER_NOT_FOUND");
+
+        let (ok_status, _, _) = request_json(
+            &app,
+            "PUT",
+            &format!("/api/v1/admin/barbers/{barber_id}"),
+            json!({
+                "display_name": "Barbeiro Atualizado",
+                "photo_url": "https://cdn.example.test/photo.jpg",
+                "active": false
+            }),
+            Some(&owner_cookie),
+            csrf,
+            None,
+        )
+        .await;
+        assert_eq!(ok_status, StatusCode::OK);
+    }
+}

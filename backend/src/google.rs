@@ -97,3 +97,48 @@ pub async fn verify_id_token(
         display_name: claims.name,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{GoogleTokenError, verify_id_token};
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+
+    fn fake_jwt(header_json: &str) -> String {
+        let header = URL_SAFE_NO_PAD.encode(header_json.as_bytes());
+        let payload = URL_SAFE_NO_PAD.encode(b"{\"sub\":\"123\",\"email\":\"a@b.com\"}");
+        let signature = "a".repeat(120);
+        format!("{header}.{payload}.{signature}")
+    }
+
+    #[tokio::test]
+    async fn verify_id_token_rejects_malformed_empty_client_non_rs256_and_missing_kid() {
+        assert!(matches!(
+            verify_id_token("short-token", "client-1").await,
+            Err(GoogleTokenError::Invalid)
+        ));
+
+        let oversized = "a".repeat(8 * 1024 + 1);
+        assert!(matches!(
+            verify_id_token(&oversized, "client-1").await,
+            Err(GoogleTokenError::Invalid)
+        ));
+
+        let rs256_with_kid = fake_jwt(r#"{"alg":"RS256","kid":"key-1","typ":"JWT"}"#);
+        assert!(matches!(
+            verify_id_token(&rs256_with_kid, "").await,
+            Err(GoogleTokenError::Invalid)
+        ));
+
+        let hs256_token = fake_jwt(r#"{"alg":"HS256","kid":"key-1","typ":"JWT"}"#);
+        assert!(matches!(
+            verify_id_token(&hs256_token, "client-1").await,
+            Err(GoogleTokenError::Invalid)
+        ));
+
+        let rs256_without_kid = fake_jwt(r#"{"alg":"RS256","typ":"JWT"}"#);
+        assert!(matches!(
+            verify_id_token(&rs256_without_kid, "client-1").await,
+            Err(GoogleTokenError::Invalid)
+        ));
+    }
+}

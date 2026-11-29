@@ -1,63 +1,59 @@
 {
-  "_AccessScreen-BqWPNrx_.js": {
-    "file": "assets/AccessScreen-BqWPNrx_.js",
+  "_AccessScreen-B2c_vvup.js": {
+    "file": "assets/AccessScreen-B2c_vvup.js",
     "name": "AccessScreen",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js"
+      "_alert-BSkcEU-Z.js"
     ]
   },
-  "_AccountDetailsForm-yIQNsjzf.js": {
-    "file": "assets/AccountDetailsForm-yIQNsjzf.js",
+  "_AccountDetailsForm-C6jAJ69e.js": {
+    "file": "assets/AccountDetailsForm-C6jAJ69e.js",
     "name": "AccountDetailsForm",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_AccessScreen-BqWPNrx_.js"
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js",
+      "_AccessScreen-B2c_vvup.js"
     ]
   },
   "_BarberDashboard-CTclgF2x.css": {
     "file": "assets/BarberDashboard-CTclgF2x.css",
     "src": "_BarberDashboard-CTclgF2x.css"
   },
-  "_BarberDashboard-D6c0gpaL.js": {
-    "file": "assets/BarberDashboard-D6c0gpaL.js",
+  "_BarberDashboard-jb6TfuHo.js": {
+    "file": "assets/BarberDashboard-jb6TfuHo.js",
     "name": "BarberDashboard",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_AccountDetailsForm-yIQNsjzf.js",
-      "_AccessScreen-BqWPNrx_.js",
-      "_circle-check-DpoXtx6A.js"
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js",
+      "_AccountDetailsForm-C6jAJ69e.js",
+      "_AccessScreen-B2c_vvup.js",
+      "_circle-check-Cx7zqnCp.js"
     ],
     "css": [
       "assets/BarberDashboard-CTclgF2x.css"
     ]
   },
-  "_FormContext-BCQuTxQ_.js": {
-    "file": "assets/FormContext-BCQuTxQ_.js",
+  "_FormContext-VBxqHRYQ.js": {
+    "file": "assets/FormContext-VBxqHRYQ.js",
     "name": "FormContext",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js"
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js"
     ]
   },
-  "_alert-CTiASHaO.css": {
-    "file": "assets/alert-CTiASHaO.css",
-    "src": "_alert-CTiASHaO.css"
-  },
-  "_alert-DSoYsO3r.js": {
-    "file": "assets/alert-DSoYsO3r.js",
+  "_alert-BSkcEU-Z.js": {
+    "file": "assets/alert-BSkcEU-Z.js",
     "name": "alert",
     "imports": [
       "index.html"
     ],
     "css": [
-      "assets/alert-CTiASHaO.css"
+      "assets/alert-DzuGyCpC.css"
     ],
     "assets": [
       "assets/plus-jakarta-sans-vietnamese-wght-normal-qRpaaN48.woff2",
@@ -65,44 +61,48 @@
       "assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2"
     ]
   },
-  "_circle-check-DpoXtx6A.js": {
-    "file": "assets/circle-check-DpoXtx6A.js",
+  "_alert-DzuGyCpC.css": {
+    "file": "assets/alert-DzuGyCpC.css",
+    "src": "_alert-DzuGyCpC.css"
+  },
+  "_circle-check-Cx7zqnCp.js": {
+    "file": "assets/circle-check-Cx7zqnCp.js",
     "name": "circle-check",
     "imports": [
       "index.html"
     ]
   },
-  "_radio-group-CiXw3ojn.js": {
-    "file": "assets/radio-group-CiXw3ojn.js",
+  "_radio-group-DL2PnH9f.js": {
+    "file": "assets/radio-group-DL2PnH9f.js",
     "name": "radio-group",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_FormContext-BCQuTxQ_.js",
-      "_useValueChanged-CBnZO4Wp.js"
+      "_alert-BSkcEU-Z.js",
+      "_FormContext-VBxqHRYQ.js",
+      "_useValueChanged-By0j_JBP.js"
     ]
   },
-  "_tabs-CI41mkcb.js": {
-    "file": "assets/tabs-CI41mkcb.js",
+  "_tabs-ZhNYxIBo.js": {
+    "file": "assets/tabs-ZhNYxIBo.js",
     "name": "tabs",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_AccountDetailsForm-yIQNsjzf.js",
-      "_FormContext-BCQuTxQ_.js"
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js",
+      "_AccountDetailsForm-C6jAJ69e.js",
+      "_FormContext-VBxqHRYQ.js"
     ]
   },
-  "_useValueChanged-CBnZO4Wp.js": {
-    "file": "assets/useValueChanged-CBnZO4Wp.js",
+  "_useValueChanged-By0j_JBP.js": {
+    "file": "assets/useValueChanged-By0j_JBP.js",
     "name": "useValueChanged",
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js"
+      "_alert-BSkcEU-Z.js"
     ]
   },
   "index.html": {
-    "file": "assets/index-kxZsjp-T.js",
+    "file": "assets/index-Da_NmTD9.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -159,68 +159,68 @@
     "src": "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-vietnamese-wght-normal.woff2"
   },
   "src/ClientApp.tsx": {
-    "file": "assets/ClientApp-DZ9aNxCO.js",
+    "file": "assets/ClientApp-M1t_eJyK.js",
     "name": "ClientApp",
     "src": "src/ClientApp.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_tabs-CI41mkcb.js",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_AccountDetailsForm-yIQNsjzf.js",
-      "_FormContext-BCQuTxQ_.js",
-      "_radio-group-CiXw3ojn.js",
-      "_AccessScreen-BqWPNrx_.js"
+      "_tabs-ZhNYxIBo.js",
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js",
+      "_AccountDetailsForm-C6jAJ69e.js",
+      "_FormContext-VBxqHRYQ.js",
+      "_radio-group-DL2PnH9f.js",
+      "_AccessScreen-B2c_vvup.js"
     ]
   },
   "src/PublicApp.tsx": {
-    "file": "assets/PublicApp-CaN7Hnmk.js",
+    "file": "assets/PublicApp-Ddj4R4hP.js",
     "name": "PublicApp",
     "src": "src/PublicApp.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_AccessScreen-BqWPNrx_.js"
+      "_alert-BSkcEU-Z.js",
+      "_AccessScreen-B2c_vvup.js"
     ],
     "dynamicImports": [
       "src/ClientApp.tsx",
-      "_BarberDashboard-D6c0gpaL.js",
+      "_BarberDashboard-jb6TfuHo.js",
       "src/pages/OwnerDashboard.tsx"
     ]
   },
   "src/StaffApp.tsx": {
-    "file": "assets/StaffApp-YKQpDWue.js",
+    "file": "assets/StaffApp-s-DSGrRr.js",
     "name": "StaffApp",
     "src": "src/StaffApp.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_AccessScreen-BqWPNrx_.js"
+      "_alert-BSkcEU-Z.js",
+      "_AccessScreen-B2c_vvup.js"
     ],
     "dynamicImports": [
-      "_BarberDashboard-D6c0gpaL.js",
+      "_BarberDashboard-jb6TfuHo.js",
       "src/pages/OwnerDashboard.tsx"
     ]
   },
   "src/StyleguideApp.tsx": {
-    "file": "assets/StyleguideApp-C9p5MQ4D.js",
+    "file": "assets/StyleguideApp-BvE_xaPA.js",
     "name": "StyleguideApp",
     "src": "src/StyleguideApp.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_alert-DSoYsO3r.js",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_radio-group-CiXw3ojn.js",
-      "_circle-check-DpoXtx6A.js",
-      "_FormContext-BCQuTxQ_.js"
+      "_alert-BSkcEU-Z.js",
+      "_useValueChanged-By0j_JBP.js",
+      "_radio-group-DL2PnH9f.js",
+      "_circle-check-Cx7zqnCp.js",
+      "_FormContext-VBxqHRYQ.js"
     ]
   },
   "src/components/PublicShopReel.tsx": {
-    "file": "assets/PublicShopReel-BV27goYQ.js",
+    "file": "assets/PublicShopReel-BifrKTOP.js",
     "name": "PublicShopReel",
     "src": "src/components/PublicShopReel.tsx",
     "isDynamicEntry": true,
@@ -229,20 +229,20 @@
     ]
   },
   "src/pages/OwnerDashboard.tsx": {
-    "file": "assets/OwnerDashboard-C3d7FR33.js",
+    "file": "assets/OwnerDashboard-BSh3W5mr.js",
     "name": "OwnerDashboard",
     "src": "src/pages/OwnerDashboard.tsx",
     "isDynamicEntry": true,
     "imports": [
       "index.html",
-      "_useValueChanged-CBnZO4Wp.js",
-      "_alert-DSoYsO3r.js",
-      "_tabs-CI41mkcb.js",
-      "_AccessScreen-BqWPNrx_.js",
-      "_BarberDashboard-D6c0gpaL.js",
-      "_FormContext-BCQuTxQ_.js",
-      "_AccountDetailsForm-yIQNsjzf.js",
-      "_circle-check-DpoXtx6A.js"
+      "_useValueChanged-By0j_JBP.js",
+      "_alert-BSkcEU-Z.js",
+      "_tabs-ZhNYxIBo.js",
+      "_AccessScreen-B2c_vvup.js",
+      "_BarberDashboard-jb6TfuHo.js",
+      "_FormContext-VBxqHRYQ.js",
+      "_AccountDetailsForm-C6jAJ69e.js",
+      "_circle-check-Cx7zqnCp.js"
     ],
     "css": [
       "assets/OwnerDashboard-B12jqpUR.css"
