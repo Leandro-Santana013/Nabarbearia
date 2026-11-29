@@ -48,7 +48,7 @@ fn post(
     transaction.execute(
         "INSERT INTO commission_snapshots(business_id, appointment_id, barber_user_id, rule_id, rule_type, rule_amount,
          base_cents, amount_cents, status, created_at_utc)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'posted', ?9) ON CONFLICT(business_id, appointment_id) DO UPDATE SET rule_id=excluded.rule_id, rule_type=excluded.rule_type, rule_amount=excluded.rule_amount, amount_cents=excluded.amount_cents, status='posted', error_code=NULL",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'posted', ?9) ON CONFLICT(business_id, appointment_id) DO UPDATE SET rule_id=excluded.rule_id, rule_type=excluded.rule_type, rule_amount=excluded.rule_amount, base_cents=excluded.base_cents, amount_cents=excluded.amount_cents, status='posted', error_code=NULL",
         params![current.business_id, current.id, current.barber_user_id, rule_id, rule_type, rule_amount, current.price_cents, commission_cents, now],
     )?;
     transaction.execute(
@@ -188,7 +188,9 @@ fn write_line_commissions(
 
 /// One rule for every line is recorded on the snapshot; mixed rules live per line.
 fn shared_rule(matched: &[MatchedLine]) -> (Option<&str>, Option<&str>, Option<i64>) {
-    let first = &matched[0].1;
+    let Some((_, first, _)) = matched.first() else {
+        return (None, None, None);
+    };
     if matched.iter().all(|(_, rule, _)| rule.0 == first.0) {
         (
             Some(first.0.as_str()),
@@ -318,10 +320,6 @@ pub(crate) fn recalculate_after_correction(
     };
     let new = write_line_commissions(transaction, current, &matched)?;
     post(transaction, current, shared_rule(&matched), new, now)?;
-    transaction.execute(
-        "UPDATE commission_snapshots SET base_cents = ?1 WHERE business_id = ?2 AND appointment_id = ?3",
-        params![current.price_cents, current.business_id, current.id],
-    )?;
     Ok(Some(if previous == Some(new) {
         CorrectionCommission::Unchanged { amount: Some(new) }
     } else {

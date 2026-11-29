@@ -15,7 +15,8 @@ use serde::Serialize;
 use std::collections::HashSet;
 
 pub(super) const PAYMENT_METHODS: [&str; 4] = ["pix", "cash", "debit_card", "credit_card"];
-const MAX_EXTRA_SERVICES: usize = 20;
+pub(super) const MAX_EXTRA_SERVICES: usize = 20;
+pub(super) const MAX_AMOUNT_CENTS: i64 = 100_000_000;
 
 pub struct Checkout {
     pub extra_service_ids: Vec<String>,
@@ -90,6 +91,36 @@ pub(super) fn recorded_lines(
             })
         })?
         .collect()
+}
+
+pub(super) fn insert_recorded_lines(
+    transaction: &rusqlite::Transaction<'_>,
+    business_id: &str,
+    appointment_id: &str,
+    actor_id: &str,
+    now: &str,
+    lines: &[CheckoutLine],
+) -> rusqlite::Result<()> {
+    for (position, line) in lines.iter().enumerate() {
+        transaction.execute(
+            "INSERT INTO appointment_services(id, business_id, appointment_id, service_id, service_name, price_cents,
+             position, is_original, created_by_user_id, created_at_utc)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            params![
+                new_id(),
+                business_id,
+                appointment_id,
+                line.service_id,
+                line.service_name,
+                line.price_cents,
+                position as i64,
+                line.is_original as i64,
+                actor_id,
+                now
+            ],
+        )?;
+    }
+    Ok(())
 }
 
 pub(super) fn original_line(current: &AppointmentResponse) -> CheckoutLine {
@@ -235,7 +266,7 @@ pub async fn complete_with_checkout(
             });
         }
         let total_cents: i64 = lines.iter().map(|line| line.price_cents).sum();
-        if total_cents > 100_000_000 {
+        if total_cents > MAX_AMOUNT_CENTS {
             return Err(Error::bad_request("INVALID_SERVICES", "Total is too large"));
         }
         if total_cents != expected_total_cents {
@@ -245,23 +276,19 @@ pub async fn complete_with_checkout(
             ));
         }
         let now = utc_text(Utc::now());
-        for (position, line) in lines.iter().enumerate() {
-            transaction.execute(
-                "INSERT INTO appointment_services(id, business_id, appointment_id, service_id, service_name, price_cents,
-                 position, is_original, created_by_user_id, created_at_utc)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-                params![
-                    new_id(), business_id, appointment_id, line.service_id, line.service_name, line.price_cents,
-                    position as i64, line.is_original as i64, actor_id, now
-                ],
-            )?;
-        }
+        insert_recorded_lines(&transaction, &business_id, &appointment_id, &actor_id, &now, &lines)?;
         // O valor do atendimento passa a ser o total cobrado; a receita é lançada uma única vez sobre ele.
-        transaction.execute(
+        let changed = transaction.execute(
             "UPDATE appointments SET price_cents = ?1, paid_payment_method = ?2, paid_at_utc = ?3, paid_by_user_id = ?4
              WHERE business_id = ?5 AND id = ?6 AND status = 'confirmed'",
             params![total_cents, payment_method, now, actor_id, business_id, appointment_id],
         )?;
+        if changed != 1 {
+            return Err(Error::conflict(
+                "APPOINTMENT_CHANGED",
+                "The appointment was changed by someone else",
+            ));
+        }
         let metadata = serde_json::json!({
             "original_price_cents": current.price_cents,
             "total_cents": total_cents,

@@ -45,11 +45,13 @@ pub(super) async fn summary(
     require_admin(&context)?;
     let from = query.from.as_deref().map(parse_input_utc).transpose()?;
     let to = query.to.as_deref().map(parse_input_utc).transpose()?;
-    if from.is_none()
-        || to.is_none()
-        || to <= from
-        || to.unwrap() - from.unwrap() > ChronoDuration::days(MAX_SUMMARY_DAYS)
-    {
+    let (Some(from), Some(to)) = (from, to) else {
+        return Err(AppError::bad_request(
+            "INVALID_RANGE",
+            "Selecione um período válido de até 10 anos.",
+        ));
+    };
+    if to <= from || to - from > ChronoDuration::days(MAX_SUMMARY_DAYS) {
         // Dia, mês, período personalizado e filtros rápidos usam o mesmo intervalo
         // [from, to): o último dia é incluído inteiro porque `to` é o início do dia seguinte.
         return Err(AppError::bad_request(
@@ -58,11 +60,9 @@ pub(super) async fn summary(
         ));
     }
     let result = if context.user.is_super_admin() {
-        crate::commissions::owner_summary(&state.db, context.user, from.unwrap(), to.unwrap())
-            .await?
+        crate::commissions::owner_summary(&state.db, context.user, from, to).await?
     } else {
-        crate::commissions::admin_summary(&state.db, context.user, from.unwrap(), to.unwrap())
-            .await?
+        crate::commissions::admin_summary(&state.db, context.user, from, to).await?
     };
     Ok(Json(result))
 }

@@ -4,7 +4,10 @@
 //! repassada) e grava um histórico somente de inclusão, tudo em uma transação.
 use super::{
     Error,
-    checkout::{CheckoutLine, PAYMENT_METHODS, original_line, recorded_lines},
+    checkout::{
+        CheckoutLine, MAX_AMOUNT_CENTS, MAX_EXTRA_SERVICES, PAYMENT_METHODS, insert_recorded_lines,
+        original_line, recorded_lines,
+    },
     storage::{get_appointment, new_id, utc_text},
 };
 use crate::{
@@ -18,7 +21,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::HashSet;
 
-const MAX_LINES: usize = 21;
+const MAX_LINES: usize = MAX_EXTRA_SERVICES + 1;
 
 pub struct CorrectionLine {
     pub service_id: String,
@@ -67,7 +70,17 @@ pub(super) fn history(
          WHERE c.business_id = ?1 AND c.appointment_id = ?2
          ORDER BY c.created_at_utc DESC, c.rowid DESC",
     )?;
-    let parse = |text: String| serde_json::from_str::<Value>(&text).unwrap_or(Value::Null);
+    let parse = |text: String, field: &str| {
+        serde_json::from_str::<Value>(&text).unwrap_or_else(|error| {
+            tracing::warn!(
+                appointment_id,
+                field,
+                %error,
+                "failed to parse stored correction JSON"
+            );
+            Value::Null
+        })
+    };
     query
         .query_map(params![business_id, appointment_id], |row| {
             Ok(CorrectionRecord {
@@ -79,10 +92,10 @@ pub(super) fn history(
                 new_total_cents: row.get(5)?,
                 previous_payment_method: row.get(6)?,
                 new_payment_method: row.get(7)?,
-                previous_services: parse(row.get(8)?),
-                new_services: parse(row.get(9)?),
-                added_services: parse(row.get(10)?),
-                removed_services: parse(row.get(11)?),
+                previous_services: parse(row.get(8)?, "previous_services_json"),
+                new_services: parse(row.get(9)?, "new_services_json"),
+                added_services: parse(row.get(10)?, "added_services_json"),
+                removed_services: parse(row.get(11)?, "removed_services_json"),
                 previous_commission_cents: row.get(12)?,
                 new_commission_cents: row.get(13)?,
                 commission_treatment: row.get(14)?,
@@ -119,7 +132,7 @@ fn validate(correction: &Correction) -> Result<String, Error> {
                 "A service was added more than once",
             ));
         }
-        if !(0..=100_000_000).contains(&line.price_cents) {
+        if !(0..=MAX_AMOUNT_CENTS).contains(&line.price_cents) {
             return Err(Error::bad_request(
                 "INVALID_PRICE",
                 "Service price is invalid",
@@ -191,7 +204,7 @@ pub async fn correct(
             });
         }
         let new_total: i64 = next.iter().map(|line| line.price_cents).sum();
-        if new_total > 100_000_000 {
+        if new_total > MAX_AMOUNT_CENTS {
             return Err(Error::bad_request("INVALID_PRICE", "Total is too large"));
         }
         let same_lines = previous.len() == next.len()
@@ -205,17 +218,7 @@ pub async fn correct(
             "DELETE FROM appointment_services WHERE business_id = ?1 AND appointment_id = ?2",
             params![business_id, appointment_id],
         )?;
-        for (position, line) in next.iter().enumerate() {
-            transaction.execute(
-                "INSERT INTO appointment_services(id, business_id, appointment_id, service_id, service_name, price_cents,
-                 position, is_original, created_by_user_id, created_at_utc)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-                params![
-                    new_id(), business_id, appointment_id, line.service_id, line.service_name, line.price_cents,
-                    position as i64, line.is_original as i64, actor_id, now
-                ],
-            )?;
-        }
+        insert_recorded_lines(&transaction, &business_id, &appointment_id, &actor_id, &now, &next)?;
         let changed = transaction.execute(
             "UPDATE appointments SET price_cents = ?1, paid_payment_method = ?2, updated_at_utc = ?3, version = version + 1
              WHERE business_id = ?4 AND id = ?5 AND status = 'completed' AND version = ?6",

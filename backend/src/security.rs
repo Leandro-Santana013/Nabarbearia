@@ -207,7 +207,10 @@ mod tests {
         assert!(check_origin(&ok_headers, &allowed).is_ok());
 
         let mut bad_headers = HeaderMap::new();
-        bad_headers.insert(header::ORIGIN, HeaderValue::from_static("https://evil.test"));
+        bad_headers.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("https://evil.test"),
+        );
         assert!(check_origin(&bad_headers, &allowed).is_err());
 
         assert!(check_origin(&HeaderMap::new(), &allowed).is_err());
