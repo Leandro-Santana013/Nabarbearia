@@ -4,20 +4,27 @@ Aplicação de agendamento e gestão da NA Barbearia, em Santos/SP. Reúne o sit
 
 ## Tecnologias
 
-- **Frontend:** React 19, Vite, TypeScript/JavaScript, Tailwind CSS, componentes shadcn/ui com Base UI e ícones Lucide.
-- **Design system:** Plus Jakarta Sans, azul `#0099FF`, fundo `#F4F4F6` e superfícies brancas.
+- **Frontend:** React 19, Vite, TypeScript/JavaScript, Tailwind CSS, componentes shadcn/ui com Base UI, animações Motion e ícones Lucide.
+- **Design system:** Plus Jakarta Sans, azul `#0099FF`, superfícies brancas e layout responsivo.
 - **Backend:** Rust, Axum e SQLite, com migrações automáticas.
-- **Autenticação:** sessão em cookie HttpOnly, proteção CSRF e permissões por perfil.
+- **Autenticação:** sessão em cookie HttpOnly, proteção CSRF, login com Google (Google Identity Services) e permissões por perfil (`client`, `barber`, `admin`, `super_admin` e `owner`).
+- **Mobile (equipe):** Tauri 2 para Android ARM64 com verificação de atualização e notificações locais.
 
 ## Funcionalidades
+
+### Site público e Landing Page
+
+- Apresentação institucional da barbearia em Santos/SP, localização, horários e vídeo showreel com mídia otimizada.
+- Catálogo público de serviços com seleção de intenção de reserva que encaminha o visitante diretamente ao fluxo de agendamento após login.
+- Equipe operacional exibida sem expor contas administrativas.
 
 ### Cliente
 
 - Catálogo com pesquisa, categorias, preços e durações.
-- Escolha de profissional, consulta de disponibilidade e reserva.
-- Comprovante recuperável pelo ID do agendamento.
-- Próximos agendamentos, histórico, cancelamento, remarcação e avaliação.
-- Perfil com dados da sessão e contato com a recepção pelo WhatsApp.
+- Escolha de profissional (ou "qualquer disponível"), consulta de disponibilidade real na API e reserva com proteção contra duplicidade.
+- Comprovante recuperável pelo ID do agendamento mesmo após recarregar a página.
+- Próximos agendamentos, histórico, cancelamento, remarcação (preservando preço histórico) e avaliação.
+- Cadastro/login por e-mail e senha ou conta Google, edição de perfil (nome, e-mail, telefone e senha) e contato com a recepção pelo WhatsApp.
 
 Visitantes podem consultar o catálogo. Reservas e gerenciamento de agendamentos exigem autenticação e são persistidos na API.
 
@@ -27,23 +34,28 @@ Navegação inferior com três abas:
 
 - **Agenda:** datas em pílulas, atendimento atual em destaque, próximos horários e histórico recolhido.
 - **Meus Ganhos:** serviços concluídos, comissões calculadas e pendências da data selecionada.
-- **Perfil:** dados da conta, contato com a recepção e logout.
+- **Perfil:** edição de dados da conta e senha, contato com a recepção e logout.
 
-A agenda permite iniciar/concluir atendimentos, registrar falta, cadastrar clientes presenciais e bloquear almoço ou pausas. Telefone, observações e pagamento previsto podem ser editados no card. O WhatsApp abre o contato cadastrado; sem telefone, o atalho leva à recepção.
+Principais recursos operacionais:
 
-Encaixes e bloqueios respeitam os horários e conflitos da agenda. O início do atendimento e as alterações permanecem salvos após recarregar a página.
+- Iniciar/concluir atendimentos, registrar falta, cadastrar clientes presenciais (encaixe) e bloquear almoço ou pausas.
+- Edição de telefone, observações e pagamento previsto diretamente no card; atalho de WhatsApp para o cliente ou recepção.
+- Encaixes e bloqueios respeitam os horários e conflitos da agenda; o estado permanece salvo após recarregar a página.
+- **Lembretes locais no Android:** no aplicativo da equipe (a partir da versão `0.2.5`), agenda notificações locais 1 hora antes dos próximos atendimentos.
 
-### Proprietário
+### Gestão (Administrador, Superadministrador e Proprietário)
 
-- **Financeiro:** produção por dia ou mês, taxa de faltas, comissões a pagar, formas de pagamento previstas e repasses registrados.
+Os papéis de gestão se dividem entre **Administrador** (operação de agenda, equipe e serviços) e **Superadministrador / Proprietário** (acesso completo, incluindo indicadores financeiros e repasses):
+
+- **Financeiro:** produção por dia ou mês, taxa de faltas, comissões a pagar, formas de pagamento previstas/recebidas e repasses registrados.
+- **Fechamento (Checkout) de atendimento:** registro pela gestão dos serviços efetivamente realizados (com nomes e preços congelados no histórico) e da forma de pagamento efetivamente recebida (`PIX`, dinheiro, débito ou crédito), separada da forma prevista no agendamento.
+- **Correção administrativa com auditoria:** edição de atendimentos já concluídos mediante motivo obrigatório, gravada em histórico imutável (*append-only*). Recalcula automaticamente comissões ainda não pagas ou lança ajustes positivos/negativos para o próximo repasse quando a comissão já foi paga.
 - **Equipe:** cadastro/edição de profissionais, escalas e regras de comissão por barbeiro e serviço.
-- **Agenda Geral:** consulta por data/profissional, remanejamento e cancelamento em lote.
+- **Agenda Geral:** consulta por data/profissional, remanejamento e cancelamento em lote (até 100 reservas confirmadas e não iniciadas, com rollback completo em caso de conflito).
 - **Serviços:** cadastro e edição de preço, duração, categoria e status ativo/inativo.
-- **Modo híbrido:** acesso à agenda profissional do próprio dono, mantendo suas permissões de gestão.
+- **Modo híbrido:** acesso à agenda profissional do próprio gestor, mantendo suas permissões administrativas.
 
-As comissões são calculadas na conclusão sobre o valor registrado no atendimento. Salvar uma regra também regulariza pendências compatíveis, preservando comissões já calculadas. O registro de repasses vincula cada comissão ao pagamento registrado e impede duplicidade; ele não realiza transferência bancária.
-
-Ações em lote aceitam até 100 reservas confirmadas e não iniciadas. O remanejamento mantém os horários e durações originais; qualquer conflito desfaz o lote inteiro.
+As comissões são calculadas na conclusão sobre o valor registrado no atendimento. Salvar uma regra também regulariza pendências compatíveis, preservando comissões já calculadas. O registro de repasses vincula cada comissão (e eventuais ajustes) ao pagamento registrado e impede duplicidade; ele não realiza transferência bancária.
 
 ## Executar localmente
 
@@ -208,14 +220,13 @@ Não há credenciais universais de acesso. Para o banco de demonstração existe
 
 Nos fluxos integrados, serviços, profissionais, disponibilidade, agendamentos e comissões vêm da API. Os dados locais não substituem os cadastros persistidos no backend.
 
-Para receber reservas, cadastre serviços ativos, profissionais ativos e suas escalas no painel do proprietário. Ao ativar o modo híbrido, configure também a escala do dono.
-
-O arquivo `portable/NA-Barbearia.zip` é um pacote previamente versionado; ele não é atualizado automaticamente pelos comandos de build. Para executar o código atual, use o procedimento acima.
+Para receber reservas, cadastre serviços ativos, profissionais ativos e suas escalas no painel de gestão. Ao ativar o modo híbrido, configure também a escala do gestor.
 
 ## Testes e verificações
 
 ```bash
 npm test
+npm run test:release
 npm run build
 cargo fmt --manifest-path backend/Cargo.toml --check
 cargo test --manifest-path backend/Cargo.toml
@@ -232,13 +243,18 @@ npm run test:staff-flow
 npm run test:access-flow
 npm run test:account-flow
 npm run test:booking-flow
+npm run test:landing-intent-flow
+npm run test:barber-responsive
+npm run test:android-update-flow
+npm run test:android-startup-flow
 ```
 
 - **Cliente/barbeiro:** login, reserva, comprovante, remarcação, avaliação, cancelamento, encaixe, observações, início/conclusão, falta, pausas e navegação entre abas.
-- **Proprietário:** serviços ativos/inativos, edição de equipe, escalas, comissões, repasses, remanejamento/cancelamento em lote, rollback de conflitos e modo híbrido.
+- **Proprietário/gestão:** serviços ativos/inativos, edição de equipe, escalas, comissões, repasses, fechamento/correção de atendimentos, remanejamento/cancelamento em lote, rollback de conflitos e modo híbrido.
 - **Acesso:** entradas antigas de cliente/barbeiro/proprietário, permissões, voltar/avançar e expiração real por HTTP 401 nas entradas pública e da equipe.
 - **Conta:** cliente e barbeiro editam nome, e-mail, telefone e senha; cancelamento, erros recuperáveis, persistência, novo login e comissão protegida, com formulários em 320/390/1440 px e ampliação de 200%.
-- **Reserva F2:** retorno da autenticação, domingo permitido pela escala com navegador em outro fuso, profissional concreto para “qualquer disponível”, clique repetido, resposta perdida depois da gravação, repetição com a mesma chave, comprovante após recarga, preço histórico na remarcação e recuperação de conflito. Preserva capturas em 320/390/1440 px e verifica o botão de confirmação alcançável com ampliação de 200%.
+- **Reserva:** retorno da autenticação, domingo permitido pela escala com navegador em outro fuso, profissional concreto para “qualquer disponível”, clique repetido, resposta perdida depois da gravação, repetição com a mesma chave, comprovante após recarga, preço histórico na remarcação e recuperação de conflito.
+- **Landing, responsividade e Android:** intenção de reserva a partir da landing page, layout responsivo da agenda do barbeiro, inicialização e bloqueio de atualização do app Android.
 
 Os testes de navegador requerem Google Chrome/Chromium e Rust. A variável `CHROME_BIN` permite indicar outro executável compatível. Eles iniciam uma API e um banco temporários nas portas **3011** e **9224**, sem alterar o banco local da barbearia. Execute um fluxo por vez.
 
@@ -250,13 +266,20 @@ A coordenação de acesso fica em `src/lib/access/`: `session.ts` concentra rest
 
 O calendário usado na reserva fica em `src/lib/shop-calendar.ts`. O módulo `src/lib/booking/` concentra intenção de reserva/remarcação, valores reais em centavos, seleção de profissional, chave de repetição, disponibilidade e falhas de confirmação. A tela real permite consultar todos os dias do período; a API decide se a escala permite reservar. A demonstração mantém os horários institucionais. Uma falha de conexão na confirmação preserva a seleção para repetir a mesma intenção; um conflito confirmado atualiza os horários.
 
-## Limites das integrações atuais
+## Limites atuais e pretensões de implementação
 
-- Os links de WhatsApp abrem o contato; envio automático de comprovantes e lembretes ainda não está integrado.
-- Cliente e barbeiro podem editar nome, e-mail e telefone no próprio perfil e trocar a senha. E-mail e senha exigem a senha atual; ao alterá-los, as outras sessões são encerradas. A comissão continua sob controle exclusivo do proprietário.
-- Recuperação de senha e login Google dependem de integrações próprias; a interface não simula sucesso dessas operações.
-- Forma de pagamento prevista não comprova recebimento. O faturamento exibido representa o valor dos serviços concluídos.
-- O saldo de comissões a pagar é acumulado; a produção financeira segue o período selecionado. O resultado após comissões é exibido, mas o lucro líquido permanece não apurado sem despesas e impostos.
+### Limites das integrações atuais
+
+- **WhatsApp:** os links abrem o contato diretamente no aplicativo; ainda não há envio automático de comprovantes ou lembretes.
+- **Perfil e segurança:** cliente e barbeiro podem editar nome, e-mail, telefone e senha no próprio perfil (alterações de e-mail e senha exigem a senha atual e encerram outras sessões). A comissão continua sob controle exclusivo da gestão.
+- **Recuperação de senha:** depende de serviço próprio de envio de e-mail/SMS; a interface não simula sucesso dessa operação.
+- **Financeiro:** o faturamento reflete serviços concluídos e fechamentos registrados, mas o lucro líquido não é apurado por ausência de controle de despesas e impostos. O registro de repasses não executa transferência bancária.
+
+### Pretensões de implementação (Roadmap)
+
+- **Recuperação de senha:** fluxo completo de redefinição via e-mail/token temporário com expiração.
+- **Notificações e automação de WhatsApp:** envio automático de comprovantes de reserva, confirmações e lembretes de horário para clientes.
+- **Gestão financeira ampliada:** lançamento de despesas fixas/variáveis e impostos para apuração de lucro líquido e fluxo de caixa completo.
 
 ## Problemas comuns
 
